@@ -145,7 +145,6 @@
                                 preload="metadata"
                                 class="absolute inset-0 h-full w-full object-cover transition duration-[900ms] group-hover:scale-[1.06]"
                             ></video>
-                            <span class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent"></span>
                             <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-ink/50 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.18em] text-ice-bright backdrop-blur-md sm:left-4 sm:top-4 sm:text-[9px]">
                                 <x-icon name="play" class="h-3 w-3" />
                                 Video
@@ -154,10 +153,6 @@
                                 <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-ink shadow-xl transition duration-500 group-hover:scale-110 group-hover:bg-ice sm:h-14 sm:w-14">
                                     <x-icon name="play" class="ml-0.5 h-5 w-5" />
                                 </span>
-                            </span>
-                            <span class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                                <span class="text-[8px] font-semibold uppercase tracking-[0.2em] text-ice-bright sm:text-[9px]">{{ $item['album_title'] }}</span>
-                                <span class="mt-1.5 block font-display text-[0.82rem] font-semibold leading-snug text-white sm:text-sm">{{ $item['title'] }}</span>
                             </span>
                         </button>
                     @else
@@ -172,18 +167,14 @@
                             data-interest-category="{{ $item['album_title'] }}"
                             data-album-item="{{ $item['album_slug'] }}"
                             class="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-white text-left shadow-card sm:rounded-3xl"
+                            aria-label="View gallery photo from {{ $item['album_title'] }}"
                         >
                             <img
                                 src="{{ $item['url'] }}"
-                                alt="{{ $item['alt'] }}"
+                                alt=""
                                 class="h-full w-full object-cover object-top transition duration-[900ms] group-hover:scale-[1.06]"
                                 loading="lazy"
                             >
-                            <span class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent"></span>
-                            <span class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                                <span class="text-[8px] font-semibold uppercase tracking-[0.2em] text-ice-bright sm:text-[9px]">{{ $item['album_title'] }}</span>
-                                <span class="mt-1.5 block font-display text-[0.82rem] font-semibold leading-snug text-white sm:text-sm">{{ $item['title'] }}</span>
-                            </span>
                             <span class="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-ink/40 text-white opacity-0 backdrop-blur-md transition duration-300 group-hover:opacity-100 sm:right-4 sm:top-4">
                                 <x-icon name="plus" class="h-3.5 w-3.5" />
                             </span>

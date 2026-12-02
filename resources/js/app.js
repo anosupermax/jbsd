@@ -121,7 +121,7 @@ const renderLightbox = (index) => {
     const thumbnail = trigger.querySelector('img');
 
     lightboxImage.src = trigger.dataset.src;
-    lightboxImage.alt = thumbnail?.alt ?? trigger.dataset.title ?? '';
+    lightboxImage.alt = trigger.dataset.title || thumbnail?.alt || '';
 
     if (lightboxCategory) lightboxCategory.textContent = trigger.dataset.category ?? '';
     if (lightboxTitle) lightboxTitle.textContent = trigger.dataset.title ?? '';
