@@ -1,0 +1,24 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Redirect direct visits to /public/... to the clean URL.
+    RewriteCond %{THE_REQUEST} \s/+public(?:/([^\s?]*))?[\s?] [NC]
+    RewriteRule ^ /%1 [L,NE,R=301]
+
+    # Serve existing files and folders from public/.
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -d
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Send every other request through the Laravel front controller.
+    RewriteRule ^ public/index.php [L]
+</IfModule>
+
+# Block access to hidden files such as .env and .git.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

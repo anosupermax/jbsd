@@ -1,0 +1,367 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Album;
+use App\Models\AlbumMedia;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
+use Tests\TestCase;
+
+class AlbumGalleryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function tearDown(): void
+    {
+        File::deleteDirectory(public_path('media/albums'));
+
+        parent::tearDown();
+    }
+
+    private function admin(): User
+    {
+        return User::factory()->create(['is_admin' => true]);
+    }
+
+    public function test_administrators_can_create_an_album_and_upload_multiple_media(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->post(route('admin.albums.store'), [
+                'title' => 'Cold Room Installations',
+                'is_published' => '1',
+                'sort_order' => '2',
+            ])
+            ->assertRedirect();
+
+        $album = Album::where('title', 'Cold Room Installations')->firstOrFail();
+
+        $this->assertSame('cold-room-installations', $album->slug);
+        $this->assertTrue($album->is_published);
+
+        $this->actingAs($admin)
+            ->get(route('admin.albums.index'))
+            ->assertOk()
+            ->assertSee('Cold Room Installations');
+
+        $this->actingAs($admin)
+            ->post(route('admin.albums.media.store', $album), [
+                'files' => [
+                    UploadedFile::fake()->image('cold-room.jpg', 900, 700),
+                    UploadedFile::fake()->create('site-tour.mp4', 500, 'video/mp4'),
+                ],
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(2, $album->media()->count());
+        $this->assertSame(1, $album->media()->where('type', 'image')->count());
+        $this->assertSame(1, $album->media()->where('type', 'video')->count());
+        $this->assertTrue(File::exists(public_path($album->media()->firstOrFail()->path)));
+
+        $this->actingAs($admin)
+            ->get(route('admin.albums.edit', $album))
+            ->assertOk()
+            ->assertSee('Cold Room Installations')
+            ->assertSeeText('Drag & drop photos and videos here')
+            ->assertSee('Photos & videos', false)
+            ->assertSee('Edit details');
+    }
+
+    public function test_media_endpoint_accepts_single_ajax_uploads(): void
+    {
+        $album = Album::create([
+            'title' => 'Field Notes',
+            'slug' => 'field-notes',
+            'is_published' => true,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->postJson(route('admin.albums.media.store', $album), [
+                'file' => UploadedFile::fake()->image('installation.png', 640, 480),
+            ])
+            ->assertCreated()
+            ->assertJsonPath('media.0.type', 'image');
+
+        $this->assertSame(1, $album->media()->count());
+    }
+
+    public function test_public_gallery_shows_photos_and_videos_together_and_filters_by_category(): void
+    {
+        $album = Album::create([
+            'title' => 'Cold Room Installations',
+            'slug' => 'cold-room-installations',
+            'description' => 'Commissioning days across Lagos.',
+            'is_published' => true,
+        ]);
+
+        $album->media()->create([
+            'type' => 'image',
+            'path' => 'media/albums/1/cold-room.jpg',
+            'title' => 'Blast freezer commissioning',
+            'sort_order' => 1,
+        ]);
+
+        $album->media()->create([
+            'type' => 'video',
+            'path' => 'media/albums/1/site-tour.mp4',
+            'title' => 'Site walkthrough',
+            'sort_order' => 2,
+        ]);
+
+        $hidden = Album::create([
+            'title' => 'Private Album',
+            'slug' => 'private-album',
+            'is_published' => false,
+        ]);
+
+        $hidden->media()->create([
+            'type' => 'image',
+            'path' => 'media/albums/2/hidden.jpg',
+            'title' => 'Hidden photo',
+            'sort_order' => 1,
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Our Gallery')
+            ->assertSee('Cold Room Installations')
+            ->assertSee('Blast freezer commissioning');
+
+        $this->get(route('gallery'))
+            ->assertOk()
+            ->assertSee('Browse photos and videos from the field')
+            ->assertSee('Cold Room Installations')
+            ->assertSee('Blast freezer commissioning')
+            ->assertSee('Site walkthrough')
+            ->assertSee('data-album-filter="cold-room-installations"', false)
+            ->assertSee('data-album-item="cold-room-installations"', false)
+            ->assertSee('data-video-src=', false)
+            ->assertSee('data-interest-title="Blast freezer commissioning"', false)
+            ->assertSee('data-interest-category="Cold Room Installations"', false)
+            ->assertDontSee('Private Album');
+
+        $this->get(route('videos'))->assertRedirect(route('gallery'));
+    }
+
+    public function test_photo_and_video_albums_with_the_same_title_share_one_gallery_category(): void
+    {
+        $photos = Album::create([
+            'title' => 'Cold Rooms',
+            'slug' => 'cold-rooms',
+            'kind' => Album::KIND_GALLERY,
+            'is_published' => true,
+        ]);
+
+        $photos->media()->create([
+            'type' => 'image',
+            'path' => 'media/albums/1/panel-build.jpg',
+            'title' => 'Panel build',
+            'sort_order' => 1,
+        ]);
+
+        $videos = Album::create([
+            'title' => 'cold rooms',
+            'slug' => 'cold-rooms-videos',
+            'kind' => Album::KIND_VIDEO,
+            'is_published' => true,
+        ]);
+
+        $videos->media()->create([
+            'type' => 'video',
+            'path' => 'media/albums/2/walkthrough.mp4',
+            'title' => 'Walkthrough',
+            'sort_order' => 2,
+        ]);
+
+        $this->get(route('gallery'))
+            ->assertOk()
+            ->assertSee('Cold Rooms')
+            ->assertSee('Panel build')
+            ->assertSee('Walkthrough')
+            ->assertSee('1 photo · 1 video across 1 category')
+            ->assertSee('data-album-filter="cold-rooms"', false)
+            ->assertDontSee('data-album-filter="cold-rooms-videos"', false);
+    }
+
+    public function test_administrators_can_remove_album_media(): void
+    {
+        $album = Album::create([
+            'title' => 'Temporary Album',
+            'slug' => 'temporary-album',
+            'is_published' => true,
+        ]);
+
+        File::ensureDirectoryExists(public_path('media/albums/'.$album->id));
+        File::put(public_path('media/albums/'.$album->id.'/photo.jpg'), 'fake-image');
+
+        $media = AlbumMedia::create([
+            'album_id' => $album->id,
+            'type' => 'image',
+            'path' => 'media/albums/'.$album->id.'/photo.jpg',
+            'title' => 'Photo',
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->delete(route('admin.albums.media.destroy', [$album, $media]))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('album_media', ['id' => $media->id]);
+        $this->assertFalse(File::exists(public_path('media/albums/'.$album->id.'/photo.jpg')));
+    }
+
+    public function test_administrators_can_upload_edit_and_remove_videos(): void
+    {
+        $admin = $this->admin();
+        $album = Album::create([
+            'title' => 'Cold Room Installations',
+            'slug' => 'cold-room-installations',
+            'is_published' => true,
+        ]);
+        $otherAlbum = Album::create([
+            'title' => 'Site Visits',
+            'slug' => 'site-visits',
+            'is_published' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.videos.index'))
+            ->assertOk()
+            ->assertSee('Gallery videos')
+            ->assertSee('Manage Our Gallery')
+            ->assertSee('No videos yet.');
+
+        $this->actingAs($admin)
+            ->post(route('admin.albums.media.store', $album), [
+                'files' => [
+                    UploadedFile::fake()->create('site-tour.mp4', 500, 'video/mp4'),
+                ],
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(1, $album->media()->where('type', 'video')->count());
+
+        $video = AlbumMedia::query()->where('type', 'video')->firstOrFail();
+
+        $this->assertSame($album->id, $video->album_id);
+        $this->assertSame('Site Tour', $video->title);
+        $this->assertTrue(File::exists(public_path($video->path)));
+
+        $this->actingAs($admin)
+            ->get(route('admin.videos.index'))
+            ->assertOk()
+            ->assertSee('Site Tour');
+
+        $this->actingAs($admin)
+            ->get(route('admin.videos.edit', $video))
+            ->assertOk()
+            ->assertSee('Site Tour');
+
+        $this->actingAs($admin)
+            ->put(route('admin.videos.update', $video), [
+                'title' => 'Updated site tour',
+                'album_id' => $otherAlbum->id,
+                'caption' => 'A quick walkthrough.',
+                'sort_order' => 4,
+            ])
+            ->assertRedirect();
+
+        $video->refresh();
+
+        $this->assertSame('Updated site tour', $video->title);
+        $this->assertSame($otherAlbum->id, $video->album_id);
+        $this->assertSame('A quick walkthrough.', $video->caption);
+
+        $path = $video->path;
+
+        $this->actingAs($admin)
+            ->delete(route('admin.videos.destroy', $video))
+            ->assertRedirect(route('admin.albums.edit', $otherAlbum));
+
+        $this->assertDatabaseMissing('album_media', ['id' => $video->id]);
+        $this->assertFalse(File::exists(public_path($path)));
+    }
+
+    public function test_administrators_create_one_gallery_category_for_photos_and_videos(): void
+    {
+        $admin = $this->admin();
+
+        $response = $this->actingAs($admin)
+            ->post(route('admin.albums.store'), [
+                'title' => 'Client Walkthroughs',
+                'is_published' => '1',
+                'sort_order' => '3',
+            ]);
+
+        $gallery = Album::where('title', 'Client Walkthroughs')->firstOrFail();
+
+        $response->assertRedirect(route('admin.albums.edit', $gallery));
+
+        $this->assertSame(Album::KIND_GALLERY, $gallery->kind);
+        $this->assertSame('client-walkthroughs', $gallery->slug);
+
+        $this->actingAs($admin)
+            ->get(route('admin.albums.index'))
+            ->assertOk()
+            ->assertSee('Our Gallery')
+            ->assertSee('Client Walkthroughs');
+
+        $this->actingAs($admin)
+            ->get(route('admin.videos.index'))
+            ->assertOk()
+            ->assertSee('Client Walkthroughs')
+            ->assertSee('Manage Our Gallery');
+
+        $this->actingAs($admin)
+            ->get(route('admin.albums.edit', $gallery))
+            ->assertOk()
+            ->assertSee('Client Walkthroughs')
+            ->assertSee('Photos & videos', false)
+            ->assertSeeText('Drag & drop photos and videos here');
+    }
+
+    public function test_videos_can_be_uploaded_to_any_gallery_category(): void
+    {
+        $album = Album::create([
+            'title' => 'Photo Album',
+            'slug' => 'photo-album',
+            'is_published' => true,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->post(route('admin.albums.media.store', $album), [
+                'files' => [
+                    UploadedFile::fake()->create('clip.mp4', 500, 'video/mp4'),
+                ],
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(1, $album->media()->where('type', 'video')->count());
+    }
+
+    public function test_deleting_an_album_removes_its_media_records(): void
+    {
+        $album = Album::create([
+            'title' => 'Old Album',
+            'slug' => 'old-album',
+            'is_published' => true,
+        ]);
+
+        $album->media()->create([
+            'type' => 'image',
+            'path' => 'media/albums/1/photo.jpg',
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->delete(route('admin.albums.destroy', $album))
+            ->assertRedirect(route('admin.albums.index'));
+
+        $this->assertDatabaseMissing('albums', ['id' => $album->id]);
+        $this->assertDatabaseMissing('album_media', ['album_id' => $album->id]);
+    }
+}

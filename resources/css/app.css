@@ -1,0 +1,294 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Sora', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-ink: #001233;
+    --color-ink-2: #001b4d;
+    --color-navy: #002060;
+    --color-navy-light: #003a8c;
+    --color-ice: #0b6fe8;
+    --color-ice-bright: #3fb4ff;
+    --color-flame: #0a84ff;
+    --color-mist: #f2f7ff;
+    --color-frost: #e4efff;
+    --color-steel: #55698c;
+
+    --shadow-soft: 0 30px 80px -40px rgb(0 32 96 / 0.45);
+    --shadow-card: 0 1px 2px rgb(0 32 96 / 0.04), 0 24px 48px -32px rgb(0 32 96 / 0.35);
+
+    --animate-marquee: marquee 40s linear infinite;
+    --animate-float: float 8s ease-in-out infinite;
+
+    @keyframes marquee {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
+
+    @keyframes float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-12px);
+        }
+    }
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 6.5rem;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-white font-sans text-ink antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+        background-color: rgb(11 111 232 / 0.22);
+        color: var(--color-ink);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-ice);
+        outline-offset: 3px;
+    }
+
+    ::-webkit-scrollbar {
+        width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #edf4ff;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border: 2px solid #edf4ff;
+        border-radius: 999px;
+        background: #b5ccef;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #8bace0;
+    }
+}
+
+@layer components {
+    .shell {
+        @apply mx-auto w-full max-w-[82rem] px-5 sm:px-8 lg:px-10;
+    }
+
+    .brand-logo-on-dark {
+        filter: brightness(1.14) drop-shadow(0 0 0.8px rgb(255 255 255 / 0.7)) drop-shadow(0 12px 28px rgb(63 180 255 / 0.28));
+    }
+
+    .section-space {
+        @apply py-20 sm:py-24 lg:py-32;
+    }
+
+    .eyebrow {
+        @apply inline-flex items-center gap-2.5 text-[0.65rem] font-semibold uppercase tracking-[0.26em] sm:text-[0.7rem];
+    }
+
+    .display-title {
+        @apply font-display text-[2rem] font-bold leading-[1.06] tracking-[-0.04em] sm:text-[2.75rem] lg:text-[3.5rem];
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold transition duration-300;
+    }
+
+    .btn-primary {
+        @apply bg-ice text-white shadow-[0_16px_32px_-16px_rgba(11,111,232,0.8)] hover:-translate-y-0.5 hover:bg-navy hover:shadow-[0_20px_40px_-16px_rgba(0,32,96,0.9)];
+    }
+
+    .btn-light {
+        @apply bg-white text-ink hover:-translate-y-0.5 hover:bg-frost;
+    }
+
+    .btn-ghost {
+        @apply border border-white/20 bg-white/5 text-white backdrop-blur-md hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/10;
+    }
+
+    .btn-dark {
+        @apply bg-ink text-white hover:-translate-y-0.5 hover:bg-navy;
+    }
+
+    .card-base {
+        @apply rounded-3xl border border-slate-200/80 bg-white shadow-card;
+    }
+
+    .form-label {
+        @apply mb-2 block text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-slate-500;
+    }
+
+    .form-input {
+        @apply w-full rounded-xl border border-slate-200 bg-mist/70 px-4 py-3.5 text-sm text-ink shadow-[inset_0_1px_2px_rgba(4,20,31,0.04)] transition placeholder:text-slate-400 focus:border-ice focus:bg-white focus:outline-none focus:ring-4 focus:ring-ice/10;
+    }
+
+    .form-field-error {
+        @apply border-red-400 bg-red-50/60 focus:border-red-500 focus:ring-red-100;
+    }
+
+    .chip {
+        @apply inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[0.7rem] font-medium text-steel;
+    }
+
+    .album-filter {
+        @apply inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-[0.72rem] font-semibold text-steel transition duration-300 hover:-translate-y-0.5 hover:border-ice/40 hover:text-ink;
+    }
+
+    .album-filter.is-active {
+        @apply border-ink bg-ink text-white hover:text-white;
+    }
+
+    .album-filter-count {
+        @apply rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold text-slate-400 transition duration-300;
+    }
+
+    .album-filter.is-active .album-filter-count {
+        @apply bg-white/15 text-white;
+    }
+
+    .nav-link {
+        @apply relative rounded-full px-3 py-2 text-[0.82rem] font-medium text-ink/65 transition duration-300 hover:bg-mist hover:text-ink;
+    }
+
+    .nav-link.is-active {
+        @apply bg-ink text-white hover:text-white;
+    }
+}
+
+@layer utilities {
+    .bg-noise {
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    }
+
+    .bg-grid-dark {
+        background-image:
+            linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+            linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+        background-size: 72px 72px;
+    }
+
+    .bg-grid-light {
+        background-image:
+            linear-gradient(to right, rgb(0 32 96 / 0.05) 1px, transparent 1px),
+            linear-gradient(to bottom, rgb(0 32 96 / 0.05) 1px, transparent 1px);
+        background-size: 56px 56px;
+    }
+
+    .text-gradient-ice {
+        background-image: linear-gradient(100deg, #3fb4ff 0%, #ffffff 48%, #3fb4ff 100%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+    }
+
+    .text-gradient-navy {
+        background-image: linear-gradient(100deg, #0b6fe8 0%, #002060 70%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+    }
+}
+
+/* Header behaviour */
+[data-header-inner] {
+    transition:
+        background-color 0.45s ease,
+        border-color 0.45s ease,
+        box-shadow 0.45s ease;
+}
+
+[data-header].is-scrolled [data-header-inner] {
+    border-color: rgb(0 32 96 / 0.08);
+    background-color: rgb(255 255 255 / 0.96);
+    box-shadow: 0 22px 50px -28px rgb(0 32 96 / 0.35);
+}
+
+/* Scroll reveal */
+.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+        opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+}
+
+.js [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+}
+
+/* Marquee pause on hover */
+.marquee:hover .animate-marquee {
+    animation-play-state: paused;
+}
+
+/* FAQ accordion */
+.faq-item summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-item[open] .faq-plus {
+    transform: rotate(45deg);
+    background-color: var(--color-ice);
+    color: var(--color-ink);
+}
+
+.faq-item[open] .faq-question {
+    color: var(--color-ink);
+}
+
+/* Form autofill */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+    -webkit-text-fill-color: var(--color-ink);
+    -webkit-box-shadow: 0 0 0 1000px var(--color-mist) inset;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .js [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .animate-marquee,
+    .animate-float,
+    .animate-ping,
+    .animate-pulse {
+        animation: none !important;
+    }
+}
