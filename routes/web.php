@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\BookPurchaseController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\InterestController;
 use App\Http\Controllers\SiteController;
 use App\Http\Middleware\TrackLandingPageVisit;
@@ -24,7 +25,8 @@ Route::get('/', [SiteController::class, 'home'])
 Route::get('/services', [SiteController::class, 'services'])->name('services.index');
 Route::get('/services/{service:slug}', [SiteController::class, 'service'])->name('services.show');
 Route::get('/work', [SiteController::class, 'work'])->name('work');
-Route::get('/gallery', [SiteController::class, 'gallery'])->name('gallery');
+Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');
+Route::get('/gallery/{album}', [GalleryController::class, 'show'])->name('gallery.show');
 Route::redirect('/videos', '/gallery')->name('videos');
 Route::get('/about', [SiteController::class, 'about'])->name('about');
 Route::get('/books', [SiteController::class, 'books'])->name('books.index');

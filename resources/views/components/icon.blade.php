@@ -91,6 +91,12 @@
             <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" fill="currentColor" stroke="none"/>
             @break
 
+        @case('image')
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="9" cy="9" r="2"/>
+            <path d="m21 15-4.5-4.5L7 21"/>
+            @break
+
         @case('check')
             <path d="m5 12 5 5L20 7"/>
             @break

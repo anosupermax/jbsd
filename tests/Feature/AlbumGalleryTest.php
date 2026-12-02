@@ -127,7 +127,7 @@ class AlbumGalleryTest extends TestCase
         $this->assertSame(1, $album->media()->count());
     }
 
-    public function test_public_gallery_shows_photos_and_videos_together_and_filters_by_category(): void
+    public function test_gallery_lists_categories_then_category_page_filters_photos_and_videos(): void
     {
         $album = Album::create([
             'title' => 'Cold Room Installations',
@@ -171,16 +171,28 @@ class AlbumGalleryTest extends TestCase
 
         $this->get(route('gallery'))
             ->assertOk()
-            ->assertSee('Browse photos and videos from the field')
+            ->assertSee('Choose a category')
             ->assertSee('Cold Room Installations')
-            ->assertSee('Blast freezer commissioning')
-            ->assertSee('Site walkthrough')
-            ->assertSee('data-album-filter="cold-room-installations"', false)
-            ->assertSee('data-album-item="cold-room-installations"', false)
-            ->assertSee('data-video-src=', false)
-            ->assertSee('data-interest-title="Blast freezer commissioning"', false)
-            ->assertSee('data-interest-category="Cold Room Installations"', false)
+            ->assertSee('1 photo')
+            ->assertSee('1 video')
+            ->assertSee(route('gallery.show', 'cold-room-installations'), false)
+            ->assertDontSee('Blast freezer commissioning')
+            ->assertDontSee('Site walkthrough')
             ->assertDontSee('Private Album');
+
+        $this->get(route('gallery.show', ['album' => 'cold-room-installations']))
+            ->assertOk()
+            ->assertSee('Blast freezer commissioning')
+            ->assertDontSee('Site walkthrough')
+            ->assertSee('data-lightbox', false)
+            ->assertSee('data-interest-category="Cold Room Installations"', false);
+
+        $this->get(route('gallery.show', ['album' => 'cold-room-installations', 'type' => 'video']))
+            ->assertOk()
+            ->assertSee('Site walkthrough')
+            ->assertDontSee('Blast freezer commissioning')
+            ->assertSee('data-video-src=', false)
+            ->assertSee('data-interest-title="Site walkthrough"', false);
 
         $this->get(route('videos'))->assertRedirect(route('gallery'));
     }
@@ -218,11 +230,55 @@ class AlbumGalleryTest extends TestCase
         $this->get(route('gallery'))
             ->assertOk()
             ->assertSee('Cold Rooms')
+            ->assertSee('1 photo')
+            ->assertSee('1 video')
+            ->assertSee(route('gallery.show', 'cold-rooms'), false)
+            ->assertDontSee('cold-rooms-videos')
+            ->assertDontSee('Panel build')
+            ->assertDontSee('Walkthrough');
+
+        $this->get(route('gallery.show', ['album' => 'cold-rooms']))
+            ->assertOk()
             ->assertSee('Panel build')
+            ->assertDontSee('Walkthrough');
+
+        $this->get(route('gallery.show', ['album' => 'cold-rooms', 'type' => 'video']))
+            ->assertOk()
             ->assertSee('Walkthrough')
-            ->assertSee('1 photo · 1 video across 1 category')
-            ->assertSee('data-album-filter="cold-rooms"', false)
-            ->assertDontSee('data-album-filter="cold-rooms-videos"', false);
+            ->assertDontSee('Panel build');
+
+        $this->get(route('gallery.show', 'cold-rooms-videos'))
+            ->assertRedirect(route('gallery.show', ['album' => 'cold-rooms', 'type' => 'image']));
+    }
+
+    public function test_gallery_category_paginates_ten_items_per_page(): void
+    {
+        $album = Album::create([
+            'title' => 'Paged Category',
+            'slug' => 'paged-category',
+            'is_published' => true,
+        ]);
+
+        for ($i = 1; $i <= 11; $i++) {
+            $album->media()->create([
+                'type' => 'image',
+                'path' => 'media/albums/1/photo-'.$i.'.jpg',
+                'title' => 'Photo '.$i,
+                'sort_order' => $i,
+            ]);
+        }
+
+        $this->get(route('gallery.show', $album->slug))
+            ->assertOk()
+            ->assertSee('data-title="Photo 1"', false)
+            ->assertSee('data-title="Photo 10"', false)
+            ->assertDontSee('data-title="Photo 11"', false)
+            ->assertSee('page=2', false);
+
+        $this->get(route('gallery.show', ['album' => $album->slug, 'page' => 2]))
+            ->assertOk()
+            ->assertSee('data-title="Photo 11"', false)
+            ->assertDontSee('data-title="Photo 1"', false);
     }
 
     public function test_administrators_can_remove_album_media(): void

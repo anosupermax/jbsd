@@ -35,11 +35,6 @@ class SiteController extends Controller
         return view('pages.work');
     }
 
-    public function gallery()
-    {
-        return view('pages.gallery');
-    }
-
     public function about()
     {
         return view('pages.about');
