@@ -14,11 +14,49 @@ class AlbumGalleryTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** @var array<int, string> */
+    private array $existingMedia = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->existingMedia = $this->mediaFiles();
+    }
+
     protected function tearDown(): void
     {
-        File::deleteDirectory(public_path('media/albums'));
+        foreach (array_diff($this->mediaFiles(), $this->existingMedia) as $path) {
+            File::delete($path);
+        }
+
+        $albumDirectory = public_path('media/albums');
+
+        if (File::isDirectory($albumDirectory)) {
+            foreach (File::directories($albumDirectory) as $directory) {
+                if (count(File::files($directory)) === 0 && count(File::directories($directory)) === 0) {
+                    File::deleteDirectory($directory);
+                }
+            }
+        }
 
         parent::tearDown();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function mediaFiles(): array
+    {
+        $directory = public_path('media/albums');
+
+        if (! File::isDirectory($directory)) {
+            return [];
+        }
+
+        return collect(File::allFiles($directory))
+            ->map(fn ($file) => $file->getPathname())
+            ->all();
     }
 
     private function admin(): User
