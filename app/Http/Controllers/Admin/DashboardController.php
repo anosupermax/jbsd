@@ -35,6 +35,9 @@ class DashboardController extends Controller
         $now = now()->timezone(config('site.visitor_timezone'));
 
         $visitors = [
+            'total' => PageVisit::query()
+                ->distinct()
+                ->count('visitor_hash'),
             'today' => PageVisit::query()
                 ->whereDate('visited_on', $now->toDateString())
                 ->count(),

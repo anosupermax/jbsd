@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#001233">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     @php
         $pageTitle = html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES | ENT_HTML5, 'UTF-8') ?: $site['name'].' — Cold Room, HVAC & Engineering Services';

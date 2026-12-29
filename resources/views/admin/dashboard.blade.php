@@ -37,8 +37,9 @@
             </a>
         </div>
 
-        <div class="mt-5 grid gap-3 sm:grid-cols-3">
+        <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ([
+                ['label' => 'Total visitors', 'value' => $visitors['total'], 'detail' => 'All-time unique visitors'],
                 ['label' => 'Today', 'value' => $visitors['today'], 'detail' => $visitorDates['today']],
                 ['label' => 'This month', 'value' => $visitors['month'], 'detail' => $visitorDates['month']],
                 ['label' => 'This year', 'value' => $visitors['year'], 'detail' => $visitorDates['year']],

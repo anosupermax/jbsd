@@ -113,6 +113,33 @@ const fillInterest = (modal, { title, category, type }) => {
     }
 };
 
+const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+
+const recordView = (trigger) => {
+    const url = trigger?.dataset.viewUrl;
+    if (!url) return;
+
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': csrfToken,
+        },
+        body: '{}',
+        keepalive: true,
+    })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => {
+            if (!data || typeof data.views !== 'number') return;
+
+            trigger.querySelectorAll('[data-view-count]').forEach((node) => {
+                node.textContent = Number(data.views).toLocaleString();
+            });
+        })
+        .catch(() => {});
+};
+
 const renderLightbox = (index) => {
     if (!lightboxImage || !lightboxTriggers.length) return;
 
@@ -135,6 +162,8 @@ const renderLightbox = (index) => {
         category: trigger.dataset.interestCategory || trigger.dataset.category || '',
         type: 'image',
     });
+
+    recordView(trigger);
 };
 
 const openLightbox = (trigger) => {
@@ -222,6 +251,8 @@ const openVideo = (trigger) => {
         category: trigger?.dataset.interestCategory || '',
         type: 'video',
     });
+
+    recordView(trigger);
 
     videoReturnFocus = document.activeElement;
     videoIsOpen = true;

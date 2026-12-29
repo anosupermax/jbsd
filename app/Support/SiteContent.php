@@ -88,6 +88,7 @@ class SiteContent
                             'caption' => $item->caption,
                             'alt' => $item->alt ?: ($item->title ?: $album->title),
                             'sort_order' => $item->sort_order,
+                            'views' => (int) $item->views,
                         ]))
                         ->sortBy([['sort_order', 'asc'], ['id', 'asc']])
                         ->values();

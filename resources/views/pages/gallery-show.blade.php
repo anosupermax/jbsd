@@ -65,6 +65,7 @@
                             'item' => $item,
                             'categoryTitle' => $category['title'],
                             'categorySlug' => $category['slug'],
+                            'showViews' => true,
                         ])
                     @endforeach
                 </div>

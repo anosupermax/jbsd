@@ -62,12 +62,30 @@ class VisitorTrackingTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('Visitor overview')
+            ->assertSee('Total visitors')
             ->assertSee('Today')
             ->assertSee('This month')
             ->assertSee('This year')
-            ->assertViewHas('visitors', fn (array $visitors) => $visitors['today'] === 1
+            ->assertViewHas('visitors', fn (array $visitors) => $visitors['total'] === 4
+                && $visitors['today'] === 1
                 && $visitors['month'] === 2
                 && $visitors['year'] === 3);
+    }
+
+    public function test_the_dashboard_shows_total_unique_visitors(): void
+    {
+        $today = now()->timezone(config('site.visitor_timezone'))->startOfDay();
+
+        $this->recordVisit('returning', $today);
+        $this->recordVisit('returning', $today->copy()->subDay());
+        $this->recordVisit('new', $today);
+
+        $this->actingAs(User::factory()->create(['is_admin' => true]))
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Total visitors')
+            ->assertSee('All-time unique visitors')
+            ->assertViewHas('visitors', fn (array $visitors) => $visitors['total'] === 2);
     }
 
     private function recordVisit(string $key, mixed $date): void

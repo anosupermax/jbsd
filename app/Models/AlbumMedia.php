@@ -19,6 +19,13 @@ class AlbumMedia extends Model
         'sort_order',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'views' => 'integer',
+        ];
+    }
+
     public function album(): BelongsTo
     {
         return $this->belongsTo(Album::class);

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AlbumMedia;
 use App\Support\SiteContent;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -54,5 +56,14 @@ class GalleryController extends Controller
         );
 
         return view('pages.gallery-show', compact('category', 'media', 'type'));
+    }
+
+    public function recordView(AlbumMedia $media): JsonResponse
+    {
+        abort_unless($media->album?->is_published, 404);
+
+        $media->increment('views');
+
+        return response()->json(['views' => (int) $media->fresh()->views]);
     }
 }

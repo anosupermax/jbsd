@@ -281,6 +281,73 @@ class AlbumGalleryTest extends TestCase
             ->assertDontSee('data-title="Photo 1"', false);
     }
 
+    public function test_gallery_items_track_and_display_total_views(): void
+    {
+        $album = Album::create([
+            'title' => 'Cold Room Installations',
+            'slug' => 'cold-room-installations',
+            'is_published' => true,
+        ]);
+
+        $photo = $album->media()->create([
+            'type' => 'image',
+            'path' => 'media/albums/1/cold-room.jpg',
+            'title' => 'Blast freezer commissioning',
+            'sort_order' => 1,
+        ]);
+
+        $video = $album->media()->create([
+            'type' => 'video',
+            'path' => 'media/albums/1/site-tour.mp4',
+            'title' => 'Site walkthrough',
+            'sort_order' => 2,
+        ]);
+
+        $this->postJson(route('gallery.media.view', $photo))
+            ->assertOk()
+            ->assertJsonPath('views', 1);
+
+        $this->postJson(route('gallery.media.view', $photo))
+            ->assertOk()
+            ->assertJsonPath('views', 2);
+
+        $this->postJson(route('gallery.media.view', $video))
+            ->assertOk()
+            ->assertJsonPath('views', 1);
+
+        $this->assertSame(2, $photo->fresh()->views);
+        $this->assertSame(1, $video->fresh()->views);
+
+        $this->get(route('gallery.show', $album->slug))
+            ->assertOk()
+            ->assertSee('data-view-url="'.route('gallery.media.view', $photo).'"', false)
+            ->assertSee('<span data-view-count>2</span>', false);
+
+        $this->get(route('gallery.show', ['album' => $album->slug, 'type' => 'video']))
+            ->assertOk()
+            ->assertSee('data-view-url="'.route('gallery.media.view', $video).'"', false)
+            ->assertSee('<span data-view-count>1</span>', false);
+    }
+
+    public function test_views_cannot_be_recorded_for_unpublished_album_media(): void
+    {
+        $album = Album::create([
+            'title' => 'Private Album',
+            'slug' => 'private-album',
+            'is_published' => false,
+        ]);
+
+        $media = $album->media()->create([
+            'type' => 'image',
+            'path' => 'media/albums/2/private.jpg',
+            'title' => 'Private photo',
+            'sort_order' => 1,
+        ]);
+
+        $this->postJson(route('gallery.media.view', $media))->assertNotFound();
+        $this->assertSame(0, $media->fresh()->views);
+    }
+
     public function test_administrators_can_remove_album_media(): void
     {
         $album = Album::create([

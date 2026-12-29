@@ -26,6 +26,9 @@ Route::get('/services', [SiteController::class, 'services'])->name('services.ind
 Route::get('/services/{service:slug}', [SiteController::class, 'service'])->name('services.show');
 Route::get('/work', [SiteController::class, 'work'])->name('work');
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');
+Route::post('/gallery/media/{media}/view', [GalleryController::class, 'recordView'])
+    ->middleware('throttle:120,1')
+    ->name('gallery.media.view');
 Route::get('/gallery/{album}', [GalleryController::class, 'show'])->name('gallery.show');
 Route::redirect('/videos', '/gallery')->name('videos');
 Route::get('/about', [SiteController::class, 'about'])->name('about');
