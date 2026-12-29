@@ -20,6 +20,9 @@ class SiteSettings
             'crbn' => $site['crbn'],
             'founded' => $site['founded'],
             'registered_address' => $site['offices'][0]['address'] ?? '',
+            'social_facebook' => $site['socials']['facebook'] ?? null,
+            'social_instagram' => $site['socials']['instagram'] ?? null,
+            'social_tiktok' => $site['socials']['tiktok'] ?? null,
             'phones' => self::encode($site['phones']),
             'primary_phone' => $site['primary_phone'],
             'primary_phone_display' => $site['primary_phone_display'],
@@ -122,6 +125,15 @@ class SiteSettings
                     ['key' => 'hours', 'label' => 'Opening hours', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:160']],
                     ['key' => 'phones', 'label' => 'All phone numbers', 'type' => 'lines', 'rows' => 4, 'help' => 'One number per line.'],
                     ['key' => 'emails', 'label' => 'All email addresses', 'type' => 'lines', 'rows' => 3, 'help' => 'One email per line.'],
+                ],
+            ],
+            [
+                'title' => 'Social media',
+                'description' => 'Profile links shown with the social media icons in the website footer.',
+                'fields' => [
+                    ['key' => 'social_facebook', 'label' => 'Facebook URL', 'type' => 'text', 'rules' => ['nullable', 'url', 'max:500']],
+                    ['key' => 'social_instagram', 'label' => 'Instagram URL', 'type' => 'text', 'rules' => ['nullable', 'url', 'max:500']],
+                    ['key' => 'social_tiktok', 'label' => 'TikTok URL', 'type' => 'text', 'rules' => ['nullable', 'url', 'max:500']],
                 ],
             ],
             [

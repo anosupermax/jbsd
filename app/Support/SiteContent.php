@@ -257,6 +257,11 @@ class SiteContent
             'whatsapp_message' => $this->value('whatsapp_message'),
             'emails' => $this->lines('emails'),
             'primary_email' => $this->value('primary_email'),
+            'socials' => array_values(array_filter([
+                ['name' => 'facebook', 'label' => 'Facebook', 'url' => $this->value('social_facebook')],
+                ['name' => 'instagram', 'label' => 'Instagram', 'url' => $this->value('social_instagram')],
+                ['name' => 'tiktok', 'label' => 'TikTok', 'url' => $this->value('social_tiktok')],
+            ], fn (array $social) => filled($social['url']))),
             'hours' => $this->value('hours'),
             'ticker' => $this->lines('ticker'),
             'nav' => $this->nav(),

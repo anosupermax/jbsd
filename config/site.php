@@ -11,6 +11,12 @@ return [
     'description' => 'CAC-registered cold room engineers, ice block machine manufacturers, central air conditioning specialists and building material suppliers serving Lagos, Abuja, Ibadan and projects across Nigeria.',
     'visitor_timezone' => 'Africa/Lagos',
 
+    'socials' => [
+        'facebook' => 'https://www.facebook.com/share/1H3hGcuXHk/',
+        'instagram' => 'https://www.instagram.com/invites/contact/?utm_source=ig_contact_invite&utm_medium=copy_link&utm_content=hs4k5s8',
+        'tiktok' => 'https://www.tiktok.com/@jbsdinterlink',
+    ],
+
     'phones' => [
         '08036572584',
         '08035968421',

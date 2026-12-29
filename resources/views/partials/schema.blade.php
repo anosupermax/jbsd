@@ -15,6 +15,7 @@
         'identifier' => 'BN '.$site['bn'],
         'image' => asset($site['og_image']),
         'logo' => asset('media/images/jbsd-international-logo.png'),
+        'sameAs' => array_values(array_map(fn (array $social) => $social['url'], $site['socials'] ?? [])),
         'priceRange' => '₦₦',
         'address' => [
             '@type' => 'PostalAddress',

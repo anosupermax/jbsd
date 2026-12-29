@@ -13,6 +13,22 @@
                 <p class="mt-5 max-w-xs text-[0.84rem] leading-relaxed text-white/45">
                     Cold rooms, ice block machines, climate systems and building materials — engineered in Nigeria, delivered with care.
                 </p>
+                @if (! empty($site['socials']))
+                    <div class="mt-5 flex items-center gap-2">
+                        @foreach ($site['socials'] as $social)
+                            <a
+                                href="{{ $social['url'] }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Visit JBSD International on {{ $social['label'] }}"
+                                title="{{ $social['label'] }}"
+                                class="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition duration-300 hover:-translate-y-0.5 hover:border-ice-bright/50 hover:bg-ice hover:text-white"
+                            >
+                                <x-icon :name="$social['name']" class="h-4 w-4" />
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
                 <div class="mt-6 flex flex-wrap gap-2">
                     <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-white/45">BN {{ $site['bn'] }}</span>
                     <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-white/45">CAC registered</span>

@@ -108,6 +108,18 @@ class SitePageTest extends TestCase
             ->assertSee('A practical handbook for cold room operators.');
     }
 
+    public function test_social_media_links_are_shown_in_the_footer(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('https://www.tiktok.com/@jbsdinterlink', false)
+            ->assertSee('https://www.instagram.com/invites/contact/', false)
+            ->assertSee('https://www.facebook.com/share/1H3hGcuXHk/', false)
+            ->assertSee('Visit JBSD International on TikTok', false)
+            ->assertSee('Visit JBSD International on Instagram', false)
+            ->assertSee('Visit JBSD International on Facebook', false);
+    }
+
     public function test_faq_page_includes_structured_data(): void
     {
         $faq = Faq::published()->ordered()->firstOrFail();
